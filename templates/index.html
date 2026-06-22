@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ agent_name }}</title>
+  <link rel="stylesheet" href="/static/app.css" />
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- checkbox: checked = expanded, unchecked = collapsed to icon strip -->
+  <input type="checkbox" id="sidebar-toggle" class="sidebar-checkbox" checked>
+
+  <div class="app" id="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <label for="sidebar-toggle" class="icon-btn sidebar-toggle-btn expand-icon" title="Open">☰</label>
+        <label for="sidebar-toggle" class="icon-btn sidebar-toggle-btn collapse-icon" title="Close">✕</label>
+        <div class="sidebar-expanded-content">
+          <span class="sidebar-title">Conversations</span>
+          <button class="new-chat-btn"
+                  hx-get="/new"
+                  hx-target="#main-layout"
+                  hx-swap="outerHTML"
+                  title="New conversation">✏️</button>
+        </div>
+      </div>
+      <div id="sidebar-content"
+           class="sidebar-expanded-content"
+           hx-get="/sidebar"
+           hx-trigger="load"
+           hx-swap="innerHTML">
+        <div class="sidebar-loading">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="layout" data-thread-id="{{ thread_id }}" id="main-layout">
+      <header>
+        <h1>{{ agent_icon }} {{ agent_name }}</h1>
+      </header>
+
+      {% include "chat.html" %}
+    </div>
+
+  </div>
+
+  <div class="palette-panel">
+    <div class="palette-swatch" data-palette=""      style="background:#c8a97e" title="Warm"></div>
+    <div class="palette-swatch" data-palette="blue"  style="background:#6b9fd4" title="Blue"></div>
+    <div class="palette-swatch" data-palette="green" style="background:#6baa78" title="Green"></div>
+    <div class="palette-swatch" data-palette="purple"style="background:#9b7fd4" title="Purple"></div>
+    <div class="palette-swatch" data-palette="rose"  style="background:#d4768a" title="Rose"></div>
+    <div class="palette-swatch" data-palette="slate" style="background:#7a9ab8" title="Slate"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

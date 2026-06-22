@@ -1,0 +1,7 @@
+<div class="message user">{% if file_type == "image" %}<img src="{{ preview }}" alt="uploaded image" class="msg-image" />{% elif file_type == "pdf" %}<span class="msg-pdf">📄 {{ preview }}</span>{% endif %}{% if content %}{{ content }}{% endif %}</div>
+
+{% if start_stream %}
+<div class="message assistant pending-stream"
+     data-stream-url="/stream/{{ thread_id }}"></div>
+<script>startStream();</script>
+{% endif %}

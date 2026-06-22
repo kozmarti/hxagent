@@ -1,0 +1,105 @@
+<div class="interrupt-card">
+
+  {% if payload.action_requests %}
+
+    {% for action in payload.action_requests %}
+      <p class="interrupt-label">🤖 {{ action.name | replace("_", " ") | title }}</p>
+
+      {% if action.args %}
+        {% for key, value in action.args.items() %}
+          {% if value is mapping %}
+            {% for subkey, subvalue in value.items() %}
+              <p class="interrupt-sublabel">{{ subkey | replace("_", " ") | title }}</p>
+              {% if subvalue is iterable and subvalue is not string %}
+                {% if subvalue %}
+                  <ul class="interrupt-list">
+                    {% for item in subvalue %}<li>{{ item }}</li>{% endfor %}
+                  </ul>
+                {% else %}
+                  <p class="interrupt-none">None</p>
+                {% endif %}
+              {% else %}
+                <p class="interrupt-value">{{ subvalue if subvalue else "None" }}</p>
+              {% endif %}
+            {% endfor %}
+          {% elif value is iterable and value is not string %}
+            <p class="interrupt-sublabel">{{ key | replace("_", " ") | title }}</p>
+            {% if value %}
+              <ul class="interrupt-list">
+                {% for item in value %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="interrupt-none">None</p>
+            {% endif %}
+          {% else %}
+            <p class="interrupt-sublabel">{{ key | replace("_", " ") | title }}</p>
+            <p class="interrupt-value">{{ value if value else "None" }}</p>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+
+    <p class="interrupt-question">Does this look right?</p>
+
+  {% elif payload.tool %}
+
+    <p class="interrupt-label">🤖 {{ payload.tool | replace("_", " ") | title }}</p>
+    {% for key, value in payload.args.items() %}
+      {% if value is mapping %}
+        {% for subkey, subvalue in value.items() %}
+          <p class="interrupt-sublabel">{{ subkey | replace("_", " ") | title }}</p>
+          {% if subvalue is iterable and subvalue is not string %}
+            {% if subvalue %}
+              <ul class="interrupt-list">
+                {% for item in subvalue %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="interrupt-none">None</p>
+            {% endif %}
+          {% else %}
+            <p class="interrupt-value">{{ subvalue if subvalue else "None" }}</p>
+          {% endif %}
+        {% endfor %}
+      {% elif value is iterable and value is not string %}
+        <p class="interrupt-sublabel">{{ key | replace("_", " ") | title }}</p>
+        {% if value %}
+          <ul class="interrupt-list">
+            {% for item in value %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="interrupt-none">None</p>
+        {% endif %}
+      {% else %}
+        <p class="interrupt-sublabel">{{ key | replace("_", " ") | title }}</p>
+        <p class="interrupt-value">{{ value if value else "None" }}</p>
+      {% endif %}
+    {% endfor %}
+    <p class="interrupt-question">Does this look right?</p>
+
+  {% else %}
+
+    <p class="interrupt-label">🤖 {{ payload.message or "Approval required" }}</p>
+
+  {% endif %}
+
+  <div class="interrupt-actions">
+    <form hx-post="/interrupt/{{ thread_id }}/resume"
+          hx-target="#chat-window"
+          hx-swap="beforeend"
+          hx-on::after-request="document.getElementById('interrupt-zone').innerHTML=''">
+      <input type="hidden" name="action" value="approve" />
+      <button type="submit">Approve ✓</button>
+    </form>
+
+    <form class="cancel-reason"
+          hx-post="/interrupt/{{ thread_id }}/resume"
+          hx-target="#chat-window"
+          hx-swap="beforeend"
+          hx-on::after-request="document.getElementById('interrupt-zone').innerHTML=''">
+      <input type="hidden" name="action" value="reject" />
+      <input type="text" name="message" placeholder="Reason for rejecting… (optional)" autocomplete="off" />
+      <button type="submit" class="secondary">Refuse ✗</button>
+    </form>
+  </div>
+
+</div>

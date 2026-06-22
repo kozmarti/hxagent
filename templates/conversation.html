@@ -1,0 +1,52 @@
+<div class="layout" data-thread-id="{{ thread_id }}" id="main-layout">
+  <header>
+    <h1>{{ agent_icon }} {{ agent_name }}</h1>
+  </header>
+
+  <main id="chat-window">
+    {% for msg in messages %}
+      {% if msg.type == "human" %}
+        <div class="message user">{% if msg.content is string %}{% if "[PDF content]" in msg.content %}<span class="msg-placeholder">📄 PDF uploaded</span>{% else %}{{ msg.content }}{% endif %}{% else %}{% for block in msg.content %}{% if block.type == "image_url" %}{% if block.image_url.url %}<img src="{{ block.image_url.url }}" class="msg-image" />{% else %}<span class="msg-placeholder">🖼️ Image not available</span>{% endif %}{% elif block.type == "text" %}{% if "[PDF content]" in block.text %}<span class="msg-placeholder">📄 PDF uploaded</span>{% else %}{{ block.text }}{% endif %}{% endif %}{% endfor %}{% endif %}</div>
+      {% elif msg.type == "ai" %}
+        {% for tc in msg.tool_calls or [] %}
+          <div class="message tool">
+            <span class="tool-name">🔧 {{ tc.name | replace("_", " ") | title }}</span>
+            {% if tc.args %}
+              <pre class="tool-args">{{ tc.args | pretty_json }}</pre>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if msg.content %}
+          <div class="message assistant">{{ msg.content | markdown | safe }}</div>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  </main>
+
+  <div id="interrupt-zone"></div>
+  <div id="file-preview-zone"></div>
+
+  <footer>
+    <div class="tools-toggle-group">
+      <input type="checkbox" id="show-tools" class="tools-toggle-input" checked />
+      <label for="show-tools" class="tools-toggle-label">
+        🔧 <span class="tools-toggle-switch"></span>
+      </label>
+    </div>
+    <form
+      id="chat-form"
+      hx-post="/chat/{{ thread_id }}"
+      hx-target="#chat-window"
+      hx-swap="beforeend"
+      hx-encoding="multipart/form-data"
+      hx-on::after-request="this.reset(); clearFile();"
+    >
+      <label id="attach-btn" title="Attach file">
+        📎
+        <input type="file" name="file" id="file-input" accept="image/*,.pdf" onchange="onFileSelected(this)" />
+      </label>
+      <input type="text" name="message" id="message-input" placeholder="Type a message…" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </footer>
+</div>

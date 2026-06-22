@@ -1,0 +1,43 @@
+<main id="chat-window">
+  <!-- messages appear here -->
+</main>
+
+<div id="interrupt-zone"></div>
+
+<div id="file-preview-zone"></div>
+
+<footer>
+  <div class="tools-toggle-group">
+    <input type="checkbox" id="show-tools" class="tools-toggle-input" checked />
+    <label for="show-tools" class="tools-toggle-label">
+      🔧 <span class="tools-toggle-switch"></span>
+    </label>
+  </div>
+  <form
+    id="chat-form"
+    hx-post="/chat/{{ thread_id }}"
+    hx-target="#chat-window"
+    hx-swap="beforeend"
+    hx-encoding="multipart/form-data"
+    hx-on::after-request="this.reset(); clearFile();"
+  >
+    <label id="attach-btn" title="Attach file">
+      📎
+      <input
+        type="file"
+        name="file"
+        id="file-input"
+        accept="image/*,.pdf"
+        onchange="onFileSelected(this)"
+      />
+    </label>
+    <input
+      type="text"
+      name="message"
+      id="message-input"
+      placeholder="Type a message…"
+      autocomplete="off"
+    />
+    <button type="submit">Send</button>
+  </form>
+</footer>
