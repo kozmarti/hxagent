@@ -6,6 +6,18 @@ Built with FastAPI, Jinja2, HTMX, and Server-Sent Events. No React, no JavaScrip
 
 ---
 
+## Screenshots
+
+| Empty state | HITL approval card |
+|---|---|
+| ![Empty chat](docs/screenshots/01-empty-chat.jpg) | ![Human-in-the-loop](docs/screenshots/03-hitl-approval.jpg) |
+
+| Conversation | Themes |
+|---|---|
+| ![Conversation](docs/screenshots/04-conversation.jpg) | ![Purple theme](docs/screenshots/05-theme-purple.jpg) |
+
+---
+
 ## Features
 
 - **Token-by-token streaming** via SSE (`streamMode: events`)

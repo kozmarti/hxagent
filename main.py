@@ -2,6 +2,7 @@ import base64
 import io
 import json
 from datetime import datetime
+from pathlib import Path
 import markdown as md
 from fastapi import FastAPI, Request, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -9,7 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = Path(__file__).parent
+load_dotenv(BASE_DIR / ".env")
 
 import memory as mem
 import client as ag
@@ -46,8 +48,8 @@ async def _build_content(message: str, file: UploadFile | None) -> str | list:
 from config import AGENT_NAME, AGENT_ICON
 
 app = FastAPI()
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 templates.env.filters["markdown"] = lambda text: md.markdown(text or "", extensions=["nl2br", "fenced_code"])
 templates.env.filters["pretty_json"] = lambda v: json.dumps(v, indent=2) if v else ""
 templates.env.globals.update(agent_name=AGENT_NAME, agent_icon=AGENT_ICON)
